@@ -559,6 +559,7 @@ class SugarTerminal(Vte.Terminal):
         if not self.found_link:
             log.warning("No link under cursor")
             return
+        url = self.found_link
         path = os.path.join(self.activity.get_activity_root(),
                             'instance', '%i' % time.time())
         fd = open(path, "w")
