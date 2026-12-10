@@ -125,7 +125,7 @@ class TerminalPalette(Palette):
         menu_item.show()
 
     def __follow_activate_cb(self, button):
-        self.parent.browse_link_under_cursor()
+        self.parent.browse_link_under_cursor(self._link)
 
     def __copy_cb(self, button):
         self.parent.copy_clipboard(None, self._link)

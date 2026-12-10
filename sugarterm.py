@@ -436,7 +436,7 @@ class SugarTerminal(Vte.Terminal):
         if not found_matcher:
             self.found_link = self.handleTerminalMatch(matched_string)
             if self.found_link:
-                self.browse_link_under_cursor()
+                self.browse_link_under_cursor(self.found_link)
 
     def handleTerminalMatch(self, matched_string):
         value, tag = matched_string
@@ -555,15 +555,14 @@ class SugarTerminal(Vte.Terminal):
         else:
             self.custom_palette = None
 
-    def browse_link_under_cursor(self):
-        if not self.found_link:
+    def browse_link_under_cursor(self, url):
+        if not url:
             log.warning("No link under cursor")
             return
         path = os.path.join(self.activity.get_activity_root(),
                             'instance', '%i' % time.time())
-        fd = open(path, "w")
-        fd.write(url)
-        fd.close()
+        with open(path, "w") as fd:
+            fd.write(url)
         journal_entry = datastore.create()
         journal_entry.metadata['title'] = 'Browse Activity'
         journal_entry.metadata['title_set_by_user'] = '1'
