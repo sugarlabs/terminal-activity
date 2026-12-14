@@ -210,6 +210,11 @@ class TerminalActivity(activity.Activity):
     def _update_custom_theme(self, fg_color, bg_color):
         self._theme_colors['custom']['fg_color'] = fg_color
         self._theme_colors['custom']['bg_color'] = bg_color
+        # Updating the previews must not turn a preset into a custom theme.
+        with self.fg_color_palette.handler_block(self._fg_color_handler):
+            self.fg_color_palette.set_color(Gdk.Color.parse(fg_color)[1])
+        with self.bg_color_palette.handler_block(self._bg_color_handler):
+            self.bg_color_palette.set_color(Gdk.Color.parse(bg_color)[1])
 
     def _toggled_theme(self, button):
         if self._theme_state == "dark":
@@ -258,7 +263,7 @@ class TerminalActivity(activity.Activity):
         self.fg_color_palette = ColorToolButton('color-preview')
         self.fg_color_palette._tooltip = "Set Foreground Text color"
         self.fg_color_palette.set_title('Foreground Color')
-        self.fg_color_palette.connect(
+        self._fg_color_handler = self.fg_color_palette.connect(
             'notify::color', self.__fg_color_notify_cb)
         view_toolbar.insert(self.fg_color_palette, -1)
         self.fg_color_palette.show()
@@ -266,7 +271,7 @@ class TerminalActivity(activity.Activity):
         self.bg_color_palette = ColorToolButton('color-preview')
         self.bg_color_palette._tooltip = "Set Background color"
         self.bg_color_palette.set_title('Background Color')
-        self.bg_color_palette.connect(
+        self._bg_color_handler = self.bg_color_palette.connect(
             'notify::color', self.__bg_color_notify_cb)
         self.bg_color_palette.set_color(Gdk.Color.parse('#FFFFFF')[1])
         view_toolbar.insert(self.bg_color_palette, -1)
